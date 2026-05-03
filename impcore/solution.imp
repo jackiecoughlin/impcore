@@ -1,0 +1,202 @@
+;;;;;;;;;;;;;;;;;;; CS 105 IMPCORE ASSIGNMENT ;;;;;;;;;;;;;;;
+
+;; Your Name: Jackie Coughlin
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;
+;;;;  Problem 1
+
+
+;; (double-digit n) returns a nonnegative integer whose decimal representation 
+;; is the same as the decimal representation of integer n, except each digit 
+;; appears twice. n must be positive and less than 20,000.
+
+;; laws:
+;;   (double-digit d) == (+ (* d 10) d) where 0 <= d < 10
+;;   (double-digit (+ (* d 10) d)) == (+ (* (double-digit m) 100)
+;;                                    (double-digit d)), where m is a natural
+;;                                    number and 0 <= m < 10
+
+
+(define double-digit (n)
+    (if (< n 10)
+        (+ (* n 10) n)
+        (+ (* (double-digit (/ n 10)) 100) (double-digit (mod n 10)))))
+
+
+    ; Error check 
+    (check-expect (double-digit 1) 11)
+    (check-expect (double-digit 123) 112233)
+  
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;
+;;;;  Problem 2
+
+
+;; (population-count n) returns the number of 1 bits in the binary
+;; representation of integer n.
+
+;; laws:
+;;   (population-count 0) == 0 
+;;   (population-count (+ (* 2 m ) b)) == (+ (population-count m) b)) 
+;;                                         where m = ndiv2 and b = nmod2
+
+
+(define population-count (n)
+    (if (= n 0)
+        0
+        (+ (population-count (/ n 2)) (mod n 2))))
+  
+
+    ; Error testing
+    (check-expect (population-count 0) 0)
+    (check-expect (population-count 5) 2)
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;
+;;;;  Problem 3
+
+
+;; (binary n) returns the binary representation of integer n.
+
+;; laws:
+;;   (binary 0) == 0 
+;;   (binary (+ (* 2 m) b)) == (+ (* 10 (binary (m)))(b)), where m = ndiv2 
+;;                                                         and b = nmod2
+
+
+(define binary (n)
+    ; Base case: n = 0
+    (if (= n 0)
+        0
+        (+ (* 10 (binary (/ n 2))) (mod n 2)))) 
+
+    ; Error Testing
+    (check-expect (binary 0) 0)
+    (check-expect (binary 12) 1100)
+    (check-expect (binary -5) -101)
+
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;
+;;;;  Problem 4
+
+
+;; (sigma m n) returns the sum of the integers from m to n,
+;; where m is an integer and n is an integer greater than or
+;; equal to m. 
+
+;; laws:
+;;   (sigma m n) == m if m = n
+;;   (sigma (+ m 1)) == (+ m (sigma n) n) such that m does not equal n
+;;                                        and m = n - 1
+
+(define sigma (m n)
+    (if (= m n)
+        m
+        (+ m (sigma (+ m 1) n)))) 
+
+    ; Error Testing
+    (check-expect (sigma 9 9) 9)
+    (check-expect (sigma 3 5) 12)
+        
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;
+;;;;  Problem 5
+
+
+;; (prime? n) returns 1 if n is prime and 0 otherwise, where n is a
+;; nonnegative integer.
+
+;; laws:
+;;   (prime? n) == 0 if n < 2
+;;   (prime? 2) == 1 
+;;   (prime? n) == (prime_helper n 2) if n > 2
+
+(define prime? (n)
+    ; Base case n < 2
+    (if (< n 2)
+        0
+        ; Base case n = 2
+        (if (= n 2)
+            1
+            (prime_helper n 2))))
+
+;; (prime_helper n curr_divisor) returns 0 if n is even and otherwise
+;; recurisvely checks if n is divisible by curr_divisor with bounds and
+;; if not divisible, returns 1 otherwise if divisble returns 0
+
+;; laws: 
+;;   (prime_helper m n) == 0 if mmodn=0 and m < n * n
+;;   (prime_helper m (+ n 1)) == 1 if mmodn != 0, m < n * n
+
+(define prime_helper (n curr_divisor)
+    ; Check if even
+    (if (= (mod n curr_divisor) 0)
+        0
+        ; Check to make sure recursion search is within bounds
+        (if (> (* curr_divisor curr_divisor) n)
+            1
+            (prime_helper n (+ curr_divisor 1)))))
+
+    ; Replace next line with good check-expect or check-assert tests
+    (check-expect (prime? 1) 0)
+    (check-expect (prime? 2) 1)
+    (check-expect (prime? 4) 0)
+    (check-expect (prime? 100) 0)
+    (check-expect (prime? 83) 1) 
+
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;
+;;;;  Problem 6
+
+
+;; (nthprime n) returns 2 if n = 1 otherwise calls the helper function 
+
+;; laws:
+;;   (nthprime 1) == 2
+;;   (nthprime n) == (nthprime_helper 3 (- n 1)) when n != 2
+;; For the helper function, I checked first if any even numbers were read
+;; and then if no even were found, incremented by 2 to only check the odds for
+;; primes 
+
+(define nthprime (n)
+    ; 2 is the first prime number 
+    (if (= n 1)
+        2
+        ; Else go to helper function 
+        (nthprime_helper 3 (- n 1)))) 
+
+;; (nthprime_helper curr n) returns the current number curr if prime, otherwise
+;; function recursively calls itself to skip non-prime numbers and to count
+;; down to find the nth prime
+
+;; laws:
+;;   (nthprime_helper m n) == m if n = 1
+;;   (nthprime_helper (+ m 2) (- n 1)) == (nthprime_helper (+ m 2) (+ m 1))
+;;                                         if (m = n - 2) and n != 0 and 
+;;                                         n != 1
+;;   (nthprime_helper (+ m 2) n) ==  (nthprime_helper (+ m 2) (+ m 2))
+;;                                         if (m = n - 2)
+
+(define nthprime_helper (curr n)
+    (if (prime? curr)
+        (if (= n 1)
+            curr
+            (nthprime_helper (+ curr 2) (- n 1)))
+        (nthprime_helper (+ curr 2) n)))
+        
+        
+    ; Error Testing
+    (check-expect (nthprime 1) 2)
+    (check-expect (nthprime 2) 3)
+    (check-expect (nthprime 3) 5)
+    
